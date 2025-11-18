@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PosTaX مولد البوستات</title>
+    <style>
+        body {
+            background-color: #162023;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            padding-top: 50px;
+            color: white;
+        }
+
+        h1.logo {
+            font-size: 50px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            letter-spacing: -5px; /* قرب الحروف من بعض */
+        }
+
+        h1.logo span {
+            color: transparent;
+            -webkit-text-stroke: 3px orange; /* لون stroke */
+            font-weight: bold;
+            font-size: 80px;
+        }
+
+        .prompt {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 50%;       /* صغر عرض الحاوية */
+            max-width: 350px; /* أقصى عرض */
+            justify-content: center; /* لتوسيط المحتوى */
+        }
+        .prompt:hover{
+            border-color: grey;
+        }
+
+        .prompt input {
+            flex: 1;
+            padding: 8px;     
+            font-size: 14px;  
+            border-radius: 8px;
+            border: 2px solid orange;
+            background-color: #292c31;
+            color: white;
+            transition: all 0.2s ease; /* تأثير سلس */
+        }
+
+        .prompt input:focus {
+            outline: grey;
+            border-color: #ffa500;
+            box-shadow: 0 0 8px #ffa500;
+        }
+
+        .prompt button {
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 8px;
+            border: 2px solid orange;
+            background-color: orange;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease; /* تأثير سلس */
+        }
+
+        .prompt button:hover {
+            background-color: #ff9c00;
+            border-color: #ff9c00;
+            box-shadow: 0 0 10px #ff9c00;
+            transform: scale(1.05);
+        }
+
+        .images {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            width: 90%;
+            max-width: 800px;
+        }
+
+        .images div {
+            width: 200px;
+            height: 200px;
+            background-color: #292c31;
+            border-radius: 10px;
+            border: 2px solid orange;
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body>
+
+<h1 class="logo">
+    <span>P</span>osta<span>X</span>
+</h1>
+
+<div class="prompt">
+    <input type="text" id="inp" placeholder="اكتب وصف البوست هنا...">
+    <button onclick="getpost()">توليد</button>
+</div>
+
+<div class="images"></div>
+<div class="note"><center>الموقع تحت الصيانه </center></div>
+
+<script>
+    const api = "sk-YOUR_API_KEY_HERE"; // ضع مفتاحك هنا
+    const inp = document.getElementById('inp');
+    const images = document.querySelector('.images');
+
+    async function getpost() {
+        const prompt = inp.value.trim();
+        if (!prompt) return alert("اكتب وصف البوست الأول!");
+
+        images.innerHTML = "Generating...";
+
+        const res = await fetch("https://api.openai.com/v1/images/generations", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + api
+            },
+            body: JSON.stringify({
+                model: "gpt-image-1",
+                prompt: prompt,
+                size: "512x512"
+            })
+        });
+
+        const data = await res.json();
+        images.innerHTML = "";
+
+        data.data.forEach(img => {
+            const div = document.createElement("div");
+            div.style.backgroundImage = `url(${img.url})`;
+            images.appendChild(div);
+        });
+    }
+</script>
+
+</body>
+</html>
